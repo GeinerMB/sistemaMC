@@ -14,6 +14,25 @@ public class CierresController : ControllerBase
 
     public CierresController(AppDbContext db) => _db = db;
 
+    [HttpGet]
+    public async Task<IActionResult> GetAll()
+    {
+        var cierres = await _db.CierresCaja
+            .OrderByDescending(c => c.Id)
+            .Select(c => new
+            {
+                c.Id,
+                c.FechaCierre,
+                c.TotalVentas,
+                c.TotalGanancia,
+                EfectivoContado = c.MontoEfectivoReportado,
+                c.Diferencia
+            })
+            .ToListAsync();
+
+        return Ok(cierres);
+    }
+
     [HttpGet("turno-actual")]
     public async Task<IActionResult> GetTurnoActual()
     {
@@ -69,7 +88,15 @@ public class CierresController : ControllerBase
             await _db.SaveChangesAsync();
             await tx.CommitAsync();
 
-            return Ok(cierre);
+            return Ok(new
+            {
+                cierre.Id,
+                cierre.FechaCierre,
+                cierre.TotalVentas,
+                cierre.TotalGanancia,
+                EfectivoContado = cierre.MontoEfectivoReportado,
+                cierre.Diferencia
+            });
         }
         catch
         {
