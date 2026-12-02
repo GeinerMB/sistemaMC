@@ -1,0 +1,11 @@
+namespace backend.Models;
+
+public class Venta
+{
+    public int Id { get; set; }
+    public DateTime FechaHora { get; set; } = DateTime.UtcNow;
+    public decimal Total { get; set; }
+    public int? CierreId { get; set; }
+    public CierreCaja? Cierre { get; set; }
+    public List<DetalleVenta> Detalles { get; set; } = new();
+}
