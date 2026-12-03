@@ -34,6 +34,26 @@ export default function App() {
     cargarProductos();
   }, [cargarProductos]);
 
+  useEffect(() => {
+    cargarProductos();
+  }, [activeTab, cargarProductos]);
+
+  useEffect(() => {
+    const refrescarAlVolver = () => {
+      if (document.visibilityState === 'visible') {
+        cargarProductos();
+      }
+    };
+
+    window.addEventListener('focus', refrescarAlVolver);
+    document.addEventListener('visibilitychange', refrescarAlVolver);
+
+    return () => {
+      window.removeEventListener('focus', refrescarAlVolver);
+      document.removeEventListener('visibilitychange', refrescarAlVolver);
+    };
+  }, [cargarProductos]);
+
   return (
     <div className="min-h-screen bg-slate-950 p-4 text-slate-100 sm:p-6">
       <div className="mx-auto max-w-6xl space-y-6">
