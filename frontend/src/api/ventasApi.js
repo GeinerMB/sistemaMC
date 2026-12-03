@@ -9,7 +9,7 @@ export const ventasApi = {
     registrar: (detalles) =>
         apiRequest('/api/ventas', {
             method: 'POST',
-            body: JSON.stringify({ detalles }),
+            body: JSON.stringify({ items: detalles }),
         }),
     eliminar: (id) =>
         apiRequest(`/api/ventas/${id}`, {
