@@ -10,6 +10,7 @@ export function CajaView({
 }) {
     const [busqueda, setBusqueda] = useState('');
     const [carrito, setCarrito] = useState([]);
+    const [metodoPago, setMetodoPago] = useState('Efectivo');
     const [efectivoRecibido, setEfectivoRecibido] = useState('');
     const [enviando, setEnviando] = useState(false);
     const [ultimoCobro, setUltimoCobro] = useState(null);
@@ -166,7 +167,9 @@ export function CajaView({
     );
 
     const montoRecibidoNum = Number(efectivoRecibido) || 0;
-    const vueltoActual = montoRecibidoNum > total ? montoRecibidoNum - total : 0;
+    const vueltoActual = metodoPago === 'Efectivo' && montoRecibidoNum > total
+        ? montoRecibidoNum - total
+        : 0;
 
     const handleCobrar = async (e) => {
         e.preventDefault();
@@ -185,9 +188,11 @@ export function CajaView({
 
         setEnviando(true);
         try {
-            const res = await ventasApi.registrar(itemsValidos, computadora);
+            const res = await ventasApi.registrar(itemsValidos, computadora, metodoPago);
             const totalCobrado = Number(res.total);
-            const efectivoUsado = montoRecibidoNum > 0 ? montoRecibidoNum : null;
+            const efectivoUsado = metodoPago === 'Efectivo' && montoRecibidoNum > 0
+                ? montoRecibidoNum
+                : null;
             const vueltoCalculado =
                 efectivoUsado !== null && efectivoUsado > totalCobrado
                     ? efectivoUsado - totalCobrado
@@ -196,11 +201,13 @@ export function CajaView({
             setUltimoCobro({
                 ventaId: res.id,
                 total: totalCobrado,
+                metodoPago,
                 efectivo: efectivoUsado,
                 vuelto: vueltoCalculado,
             });
 
             setCarrito([]);
+            setMetodoPago('Efectivo');
             setEfectivoRecibido('');
             setBusqueda('');
             onNotify?.(
@@ -401,7 +408,7 @@ export function CajaView({
                     </div>
                 </div>
 
-                {/* Zona protagonista: Total, Efectivo y Vuelto */}
+                {/* Zona protagonista: Total, método de pago y vuelto */}
                 <div className="space-y-4 border-t border-blue-400/70 pt-4">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 tabular-nums-pos">
                         <div className="rounded-2xl border border-blue-900/70 bg-blue-800 px-4 py-3.5 text-blue-50">
@@ -424,20 +431,51 @@ export function CajaView({
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-blue-950">
-                            Efectivo recibido
+                        <label
+                            htmlFor="metodo-pago"
+                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-blue-950"
+                        >
+                            Método de pago
                         </label>
-                        <input
-                            type="number"
-                            min="0"
-                            step="any"
-                            value={efectivoRecibido}
-                            onWheel={(e) => e.currentTarget.blur()}
-                            onChange={(e) => setEfectivoRecibido(e.target.value)}
-                            placeholder="Ej. 10000"
-                            className="no-spinner w-full rounded-xl border border-blue-400/80 bg-blue-50/90 px-3.5 py-2.5 text-base font-bold text-blue-950 placeholder-blue-800/60 tabular-nums-pos focus:border-blue-800 focus:bg-blue-50 focus:outline-none"
-                        />
+                        <select
+                            id="metodo-pago"
+                            value={metodoPago}
+                            onChange={(e) => {
+                                setMetodoPago(e.target.value);
+                                if (e.target.value === 'Tarjeta') setEfectivoRecibido('');
+                            }}
+                            className="w-full rounded-xl border border-blue-400/80 bg-blue-50/90 px-3.5 py-2.5 text-base font-bold text-blue-950 focus:border-blue-800 focus:outline-none"
+                        >
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                        </select>
                     </div>
+
+                    {metodoPago === 'Efectivo' ? (
+                        <div>
+                            <label
+                                htmlFor="efectivo-recibido"
+                                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-blue-950"
+                            >
+                                Efectivo recibido
+                            </label>
+                            <input
+                                id="efectivo-recibido"
+                                type="number"
+                                min="0"
+                                step="any"
+                                value={efectivoRecibido}
+                                onWheel={(e) => e.currentTarget.blur()}
+                                onChange={(e) => setEfectivoRecibido(e.target.value)}
+                                placeholder="Ej. 10000"
+                                className="no-spinner w-full rounded-xl border border-blue-400/80 bg-blue-50/90 px-3.5 py-2.5 text-base font-bold text-blue-950 placeholder-blue-800/60 tabular-nums-pos focus:border-blue-800 focus:bg-blue-50 focus:outline-none"
+                            />
+                        </div>
+                    ) : (
+                        <p className="rounded-xl border border-blue-400/70 bg-blue-100/85 px-3.5 py-2.5 text-sm font-semibold text-blue-950">
+                            El pago se registrará como tarjeta.
+                        </p>
+                    )}
 
                     {ultimoCobro && carrito.length === 0 && (
                         <div className="flex items-center justify-between gap-4 rounded-2xl border border-orange-400/85 bg-orange-100/90 px-4 py-3 tabular-nums-pos">
@@ -447,6 +485,7 @@ export function CajaView({
                                 </p>
                                 <p className="mt-0.5 text-sm font-medium text-blue-950">
                                     Total: <strong>₡{ultimoCobro.total.toLocaleString()}</strong>
+                                    {' · '}<strong>{ultimoCobro.metodoPago}</strong>
                                     {ultimoCobro.efectivo !== null && (
                                         <> · Recibido: ₡{ultimoCobro.efectivo.toLocaleString()}</>
                                     )}

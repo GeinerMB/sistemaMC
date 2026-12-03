@@ -29,6 +29,8 @@ public class CierresController : ControllerBase
                 c.FechaCierre,
                 c.Computadora,
                 c.TotalVentas,
+                c.TotalEfectivo,
+                c.TotalTarjeta,
                 c.TotalGanancia,
                 EfectivoContado = c.MontoEfectivoReportado,
                 c.Diferencia
@@ -50,6 +52,12 @@ public class CierresController : ControllerBase
             .ToListAsync();
 
         var totalVentas = ventasAbiertas.Sum(v => v.Total);
+        var totalEfectivo = ventasAbiertas
+            .Where(v => v.MetodoPago == "Efectivo")
+            .Sum(v => v.Total);
+        var totalTarjeta = ventasAbiertas
+            .Where(v => v.MetodoPago == "Tarjeta")
+            .Sum(v => v.Total);
         var gananciaEstimada = ventasAbiertas
             .SelectMany(v => v.Detalles)
             .Sum(d => (d.PrecioUnitarioVenta - d.PrecioUnitarioCosto) * d.Cantidad);
@@ -58,6 +66,8 @@ public class CierresController : ControllerBase
         {
             CantidadVentas = ventasAbiertas.Count,
             TotalVentas = totalVentas,
+            TotalEfectivo = totalEfectivo,
+            TotalTarjeta = totalTarjeta,
             GananciaEstimada = gananciaEstimada
         });
     }
@@ -77,6 +87,12 @@ public class CierresController : ControllerBase
                 .ToListAsync();
 
             var totalVentas = ventasAbiertas.Sum(v => v.Total);
+            var totalEfectivo = ventasAbiertas
+                .Where(v => v.MetodoPago == "Efectivo")
+                .Sum(v => v.Total);
+            var totalTarjeta = ventasAbiertas
+                .Where(v => v.MetodoPago == "Tarjeta")
+                .Sum(v => v.Total);
             var totalGanancia = ventasAbiertas
                 .SelectMany(v => v.Detalles)
                 .Sum(d => (d.PrecioUnitarioVenta - d.PrecioUnitarioCosto) * d.Cantidad);
@@ -86,9 +102,11 @@ public class CierresController : ControllerBase
                 FechaCierre = DateTime.UtcNow,
                 Computadora = request.Computadora,
                 TotalVentas = totalVentas,
+                TotalEfectivo = totalEfectivo,
+                TotalTarjeta = totalTarjeta,
                 TotalGanancia = totalGanancia,
                 MontoEfectivoReportado = request.MontoEfectivoReportado,
-                Diferencia = request.MontoEfectivoReportado - totalVentas
+                Diferencia = request.MontoEfectivoReportado - totalEfectivo
             };
 
             _db.CierresCaja.Add(cierre);
@@ -106,6 +124,8 @@ public class CierresController : ControllerBase
                 cierre.FechaCierre,
                 cierre.Computadora,
                 cierre.TotalVentas,
+                cierre.TotalEfectivo,
+                cierre.TotalTarjeta,
                 cierre.TotalGanancia,
                 EfectivoContado = cierre.MontoEfectivoReportado,
                 cierre.Diferencia

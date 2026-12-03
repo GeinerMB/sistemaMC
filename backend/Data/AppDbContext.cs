@@ -25,5 +25,17 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<CierreCaja>()
             .Property(c => c.Computadora)
             .HasDefaultValue(1);
+
+        modelBuilder.Entity<Venta>()
+            .Property(v => v.MetodoPago)
+            .HasDefaultValue("Efectivo");
+
+        modelBuilder.Entity<CierreCaja>()
+            .Property(c => c.TotalEfectivo)
+            .HasDefaultValue(0m);
+
+        modelBuilder.Entity<CierreCaja>()
+            .Property(c => c.TotalTarjeta)
+            .HasDefaultValue(0m);
     }
 }

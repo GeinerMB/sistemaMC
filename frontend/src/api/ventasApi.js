@@ -3,10 +3,10 @@ import { apiRequest } from './client';
 export const ventasApi = {
     getAbiertas: (computadora) =>
         apiRequest(`/api/ventas?computadora=${computadora}`),
-    registrar: (detalles, computadora) =>
+    registrar: (detalles, computadora, metodoPago) =>
         apiRequest('/api/ventas', {
             method: 'POST',
-            body: JSON.stringify({ items: detalles, computadora }),
+            body: JSON.stringify({ items: detalles, computadora, metodoPago }),
         }),
     eliminar: (id, computadora) =>
         apiRequest(`/api/ventas/${id}?computadora=${computadora}`, {

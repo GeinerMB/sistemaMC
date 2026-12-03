@@ -43,8 +43,16 @@ namespace backend.Migrations
                     b.Property<decimal>("MontoEfectivoReportado")
                         .HasColumnType("numeric");
 
+                    b.Property<decimal>("TotalEfectivo")
+                        .HasColumnType("numeric")
+                        .HasDefaultValue(0m);
+
                     b.Property<decimal>("TotalGanancia")
                         .HasColumnType("numeric");
+
+                    b.Property<decimal>("TotalTarjeta")
+                        .HasColumnType("numeric")
+                        .HasDefaultValue(0m);
 
                     b.Property<decimal>("TotalVentas")
                         .HasColumnType("numeric");
@@ -136,6 +144,11 @@ namespace backend.Migrations
 
                     b.Property<DateTime>("FechaHora")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MetodoPago")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasDefaultValue("Efectivo");
 
                     b.Property<decimal>("Total")
                         .HasColumnType("numeric");

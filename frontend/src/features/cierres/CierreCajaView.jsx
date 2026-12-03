@@ -52,9 +52,21 @@ export function CierreCajaView({ computadora, onVentaEliminada, onNotify }) {
         () => ventasAbiertas.reduce((acc, v) => acc + (Number(v.total) || 0), 0),
         [ventasAbiertas]
     );
+    const totalEfectivoAbiertas = useMemo(
+        () => ventasAbiertas
+            .filter((venta) => venta.metodoPago === 'Efectivo')
+            .reduce((acc, venta) => acc + (Number(venta.total) || 0), 0),
+        [ventasAbiertas]
+    );
+    const totalTarjetaAbiertas = useMemo(
+        () => ventasAbiertas
+            .filter((venta) => venta.metodoPago === 'Tarjeta')
+            .reduce((acc, venta) => acc + (Number(venta.total) || 0), 0),
+        [ventasAbiertas]
+    );
 
     const contadoNum = Number(efectivoContado) || 0;
-    const diferencia = efectivoContado === '' ? 0 : contadoNum - totalVentasAbiertas;
+    const diferencia = efectivoContado === '' ? 0 : contadoNum - totalEfectivoAbiertas;
 
     const handleEliminarVenta = async (venta) => {
         const confirmar = window.confirm(
@@ -120,6 +132,24 @@ export function CierreCajaView({ computadora, onVentaEliminada, onNotify }) {
 
                     <div className="rounded-2xl border border-yellow-500/80 bg-yellow-200 px-4 py-3 text-blue-950">
                         <span className="block text-xs font-bold uppercase tracking-wider text-blue-900/85">
+                            Total en efectivo
+                        </span>
+                        <span className="mt-1 block text-2xl font-black text-blue-950">
+                            ₡{totalEfectivoAbiertas.toLocaleString()}
+                        </span>
+                    </div>
+
+                    <div className="rounded-2xl border border-blue-400/70 bg-blue-100 px-4 py-3 text-blue-950">
+                        <span className="block text-xs font-bold uppercase tracking-wider text-blue-900/85">
+                            Total con tarjeta
+                        </span>
+                        <span className="mt-1 block text-2xl font-black text-blue-950">
+                            ₡{totalTarjetaAbiertas.toLocaleString()}
+                        </span>
+                    </div>
+
+                    <div className="rounded-2xl border border-blue-400/70 bg-blue-100 px-4 py-3 text-blue-950">
+                        <span className="block text-xs font-bold uppercase tracking-wider text-blue-900/85">
                             Total del turno
                         </span>
                         <span className="mt-1 block text-2xl font-black text-blue-950">
@@ -138,6 +168,9 @@ export function CierreCajaView({ computadora, onVentaEliminada, onNotify }) {
                                 <div className="flex flex-wrap items-center gap-2 text-xs">
                                     <span className="rounded-md bg-blue-800 px-2 py-0.5 font-mono font-bold text-yellow-200">
                                         Venta #{venta.id}
+                                    </span>
+                                    <span className="rounded-md bg-yellow-200 px-2 py-0.5 font-bold text-blue-950">
+                                        {venta.metodoPago}
                                     </span>
                                     {venta.fecha && (
                                         <span className="font-medium text-blue-900/80">
@@ -193,6 +226,9 @@ export function CierreCajaView({ computadora, onVentaEliminada, onNotify }) {
                             placeholder="Ej. 25000"
                             className="no-spinner w-full rounded-xl border border-blue-400/80 bg-blue-50/90 px-3.5 py-2.5 text-base font-bold text-blue-950 placeholder-blue-800/60 tabular-nums-pos focus:border-blue-800 focus:bg-blue-50 focus:outline-none"
                         />
+                        <p className="mt-1.5 text-xs text-blue-900/85">
+                            Efectivo esperado por ventas: ₡{totalEfectivoAbiertas.toLocaleString()}
+                        </p>
                     </div>
 
                     {efectivoContado !== '' && (
@@ -203,7 +239,11 @@ export function CierreCajaView({ computadora, onVentaEliminada, onNotify }) {
                                 }`}
                         >
                             <span className="text-xs font-extrabold uppercase tracking-wider">
-                                {diferencia < 0 ? 'Faltante' : diferencia > 0 ? 'Sobrante' : 'Cuadre exacto'}
+                                {diferencia < 0
+                                    ? 'Faltante efectivo'
+                                    : diferencia > 0
+                                        ? 'Sobrante efectivo'
+                                        : 'Cuadre de efectivo'}
                             </span>
                             <span className="text-xl font-black">
                                 ₡{Math.abs(diferencia).toLocaleString()}
@@ -260,7 +300,7 @@ export function CierreCajaView({ computadora, onVentaEliminada, onNotify }) {
                                         </span>
                                     </div>
 
-                                    <div className="mt-2.5 grid grid-cols-3 gap-2 text-xs">
+                                    <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
                                         <div className="rounded-lg bg-blue-50/80 px-2.5 py-1.5">
                                             <span className="block text-blue-900/75">Ventas</span>
                                             <span className="font-extrabold text-blue-950">
@@ -269,7 +309,21 @@ export function CierreCajaView({ computadora, onVentaEliminada, onNotify }) {
                                         </div>
 
                                         <div className="rounded-lg bg-yellow-100/90 px-2.5 py-1.5">
-                                            <span className="block text-blue-900/75">Contado</span>
+                                            <span className="block text-blue-900/75">Efectivo ventas</span>
+                                            <span className="font-extrabold text-blue-950">
+                                                ₡{Number(cierre.totalEfectivo ?? cierre.totalVentas ?? 0).toLocaleString()}
+                                            </span>
+                                        </div>
+
+                                        <div className="rounded-lg bg-blue-50/80 px-2.5 py-1.5">
+                                            <span className="block text-blue-900/75">Tarjeta ventas</span>
+                                            <span className="font-extrabold text-blue-950">
+                                                ₡{Number(cierre.totalTarjeta ?? 0).toLocaleString()}
+                                            </span>
+                                        </div>
+
+                                        <div className="rounded-lg bg-yellow-100/90 px-2.5 py-1.5">
+                                            <span className="block text-blue-900/75">Efectivo contado</span>
                                             <span className="font-extrabold text-blue-950">
                                                 ₡{Number(cierre.efectivoContado ?? 0).toLocaleString()}
                                             </span>
@@ -281,7 +335,7 @@ export function CierreCajaView({ computadora, onVentaEliminada, onNotify }) {
                                                 : 'bg-yellow-200/80 text-blue-950'
                                                 }`}
                                         >
-                                            <span className="block opacity-80">Diferencia</span>
+                                            <span className="block opacity-80">Diferencia efectivo</span>
                                             <span className="font-extrabold">
                                                 {dif > 0 ? '+' : ''}₡{dif.toLocaleString()}
                                             </span>

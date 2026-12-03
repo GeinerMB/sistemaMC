@@ -29,7 +29,8 @@ public class VentasController : ControllerBase
                 v.Total,
                 Fecha = v.FechaHora,
                 v.CierreId,
-                v.Computadora
+                v.Computadora,
+                v.MetodoPago
             })
             .ToListAsync();
 
@@ -45,13 +46,17 @@ public class VentasController : ControllerBase
         if (request.Computadora is not 1 and not 2)
             return BadRequest(new { message = "La computadora debe ser 1 o 2." });
 
+        if (request.MetodoPago is not ("Efectivo" or "Tarjeta"))
+            return BadRequest(new { message = "El método de pago debe ser Efectivo o Tarjeta." });
+
         await using var tx = await _db.Database.BeginTransactionAsync();
         try
         {
             var venta = new Venta
             {
                 FechaHora = DateTime.UtcNow,
-                Computadora = request.Computadora
+                Computadora = request.Computadora,
+                MetodoPago = request.MetodoPago
             };
             decimal total = 0;
 
@@ -84,7 +89,14 @@ public class VentasController : ControllerBase
             await _db.SaveChangesAsync();
             await tx.CommitAsync();
 
-            return Ok(new { venta.Id, venta.Total, Fecha = venta.FechaHora });
+            return Ok(new
+            {
+                venta.Id,
+                venta.Total,
+                Fecha = venta.FechaHora,
+                venta.Computadora,
+                venta.MetodoPago
+            });
         }
         catch
         {
