@@ -1,11 +1,12 @@
 import { apiRequest } from './client';
 
 export const cierresApi = {
-    getAll: () => apiRequest('/api/cierres'),
-    getTurnoActual: () => apiRequest('/api/cierres/turno-actual'),
-    ejecutar: (montoEfectivoReportado) =>
+    getAll: (computadora) => apiRequest(`/api/cierres?computadora=${computadora}`),
+    getTurnoActual: (computadora) =>
+        apiRequest(`/api/cierres/turno-actual?computadora=${computadora}`),
+    ejecutar: (montoEfectivoReportado, computadora) =>
         apiRequest('/api/cierres', {
             method: 'POST',
-            body: JSON.stringify({ montoEfectivoReportado }),
+            body: JSON.stringify({ montoEfectivoReportado, computadora }),
         }),
 };

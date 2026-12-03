@@ -15,14 +15,19 @@ public class CierresController : ControllerBase
     public CierresController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll([FromQuery] int computadora)
     {
+        if (computadora is not 1 and not 2)
+            return BadRequest(new { message = "La computadora debe ser 1 o 2." });
+
         var cierres = await _db.CierresCaja
+            .Where(c => c.Computadora == computadora)
             .OrderByDescending(c => c.Id)
             .Select(c => new
             {
                 c.Id,
                 c.FechaCierre,
+                c.Computadora,
                 c.TotalVentas,
                 c.TotalGanancia,
                 EfectivoContado = c.MontoEfectivoReportado,
@@ -34,11 +39,14 @@ public class CierresController : ControllerBase
     }
 
     [HttpGet("turno-actual")]
-    public async Task<IActionResult> GetTurnoActual()
+    public async Task<IActionResult> GetTurnoActual([FromQuery] int computadora)
     {
+        if (computadora is not 1 and not 2)
+            return BadRequest(new { message = "La computadora debe ser 1 o 2." });
+
         var ventasAbiertas = await _db.Ventas
             .Include(v => v.Detalles)
-            .Where(v => v.CierreId == null)
+            .Where(v => v.Computadora == computadora && v.CierreId == null)
             .ToListAsync();
 
         var totalVentas = ventasAbiertas.Sum(v => v.Total);
@@ -57,12 +65,15 @@ public class CierresController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Ejecutar(CierreRequest request)
     {
+        if (request.Computadora is not 1 and not 2)
+            return BadRequest(new { message = "La computadora debe ser 1 o 2." });
+
         await using var tx = await _db.Database.BeginTransactionAsync();
         try
         {
             var ventasAbiertas = await _db.Ventas
                 .Include(v => v.Detalles)
-                .Where(v => v.CierreId == null)
+                .Where(v => v.Computadora == request.Computadora && v.CierreId == null)
                 .ToListAsync();
 
             var totalVentas = ventasAbiertas.Sum(v => v.Total);
@@ -73,6 +84,7 @@ public class CierresController : ControllerBase
             var cierre = new CierreCaja
             {
                 FechaCierre = DateTime.UtcNow,
+                Computadora = request.Computadora,
                 TotalVentas = totalVentas,
                 TotalGanancia = totalGanancia,
                 MontoEfectivoReportado = request.MontoEfectivoReportado,
@@ -92,6 +104,7 @@ public class CierresController : ControllerBase
             {
                 cierre.Id,
                 cierre.FechaCierre,
+                cierre.Computadora,
                 cierre.TotalVentas,
                 cierre.TotalGanancia,
                 EfectivoContado = cierre.MontoEfectivoReportado,

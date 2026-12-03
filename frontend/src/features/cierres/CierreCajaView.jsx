@@ -4,7 +4,7 @@ import { cierresApi } from '../../api/cierresApi';
 
 const TAMANO_PAGINA = 10;
 
-export function CierreCajaView({ onVentaEliminada, onNotify }) {
+export function CierreCajaView({ computadora, onVentaEliminada, onNotify }) {
     const [ventasAbiertas, setVentasAbiertas] = useState([]);
     const [cierres, setCierres] = useState([]);
     const [paginaActual, setPaginaActual] = useState(1);
@@ -15,15 +15,15 @@ export function CierreCajaView({ onVentaEliminada, onNotify }) {
     const cargarDatosTurno = useCallback(async () => {
         try {
             const [ventasData, cierresData] = await Promise.all([
-                ventasApi.getAbiertas(),
-                cierresApi.getAll(),
+                ventasApi.getAbiertas(computadora),
+                cierresApi.getAll(computadora),
             ]);
             setVentasAbiertas(Array.isArray(ventasData) ? ventasData : []);
             setCierres(Array.isArray(cierresData) ? cierresData : []);
         } catch (err) {
             onNotify?.(err.message || 'Error al cargar datos de caja.', 'error');
         }
-    }, [onNotify]);
+    }, [computadora, onNotify]);
 
     useEffect(() => {
         cargarDatosTurno();
@@ -64,7 +64,7 @@ export function CierreCajaView({ onVentaEliminada, onNotify }) {
 
         setEliminandoId(venta.id);
         try {
-            await ventasApi.eliminar(venta.id);
+            await ventasApi.eliminar(venta.id, computadora);
             onNotify?.(`Venta #${venta.id} eliminada y stock restaurado.`, 'success');
             await cargarDatosTurno();
             await onVentaEliminada?.();
@@ -85,7 +85,7 @@ export function CierreCajaView({ onVentaEliminada, onNotify }) {
 
         setCerrando(true);
         try {
-            await cierresApi.ejecutar(contadoNum);
+            await cierresApi.ejecutar(contadoNum, computadora);
             setEfectivoContado('');
             setPaginaActual(1);
             onNotify?.('Cierre de caja registrado correctamente.', 'success');
@@ -104,7 +104,7 @@ export function CierreCajaView({ onVentaEliminada, onNotify }) {
                 <div>
                     <h2 className="text-lg font-bold text-blue-950">Turno actual y ventas abiertas</h2>
                     <p className="text-xs text-blue-900/85">
-                        Revisa las ventas del turno antes de cerrar; puedes eliminar una venta si hubo error
+                        Computadora {computadora}. Revisa sus ventas antes de cerrar; puedes eliminar una venta si hubo error
                     </p>
                 </div>
 
@@ -228,7 +228,7 @@ export function CierreCajaView({ onVentaEliminada, onNotify }) {
                         <div>
                             <h2 className="text-lg font-bold text-blue-950">Historial de cierres</h2>
                             <p className="text-xs text-blue-900/85">
-                                Mostrando {inicioRango}–{finRango} de {cierres.length} cierres (10 por página)
+                                Computadora {computadora} · Mostrando {inicioRango}–{finRango} de {cierres.length} cierres (10 por página)
                             </p>
                         </div>
 

@@ -15,16 +15,21 @@ public class VentasController : ControllerBase
     public VentasController(AppDbContext db) => _db = db;
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAbiertas([FromQuery] int computadora)
     {
+        if (computadora is not 1 and not 2)
+            return BadRequest(new { message = "La computadora debe ser 1 o 2." });
+
         var ventas = await _db.Ventas
+            .Where(v => v.Computadora == computadora && v.CierreId == null)
             .OrderByDescending(v => v.Id)
             .Select(v => new
             {
                 v.Id,
                 v.Total,
                 Fecha = v.FechaHora,
-                v.CierreId
+                v.CierreId,
+                v.Computadora
             })
             .ToListAsync();
 
@@ -37,10 +42,17 @@ public class VentasController : ControllerBase
         if (request.Items is null || request.Items.Count == 0)
             return BadRequest(new { message = "La venta no tiene productos." });
 
+        if (request.Computadora is not 1 and not 2)
+            return BadRequest(new { message = "La computadora debe ser 1 o 2." });
+
         await using var tx = await _db.Database.BeginTransactionAsync();
         try
         {
-            var venta = new Venta { FechaHora = DateTime.UtcNow };
+            var venta = new Venta
+            {
+                FechaHora = DateTime.UtcNow,
+                Computadora = request.Computadora
+            };
             decimal total = 0;
 
             foreach (var item in request.Items)
@@ -82,8 +94,11 @@ public class VentasController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> EliminarVenta(int id)
+    public async Task<IActionResult> EliminarVenta(int id, [FromQuery] int computadora)
     {
+        if (computadora is not 1 and not 2)
+            return BadRequest(new { message = "La computadora debe ser 1 o 2." });
+
         await using var tx = await _db.Database.BeginTransactionAsync();
 
         try
@@ -94,6 +109,9 @@ public class VentasController : ControllerBase
 
             if (venta is null)
                 return NotFound(new { message = $"No existe la venta #{id}." });
+
+            if (venta.Computadora != computadora)
+                return BadRequest(new { message = $"La venta #{id} pertenece a otra computadora." });
 
             if (venta.CierreId is not null)
                 return BadRequest(new { message = $"La venta #{id} ya pertenece a un cierre y no puede eliminarse." });

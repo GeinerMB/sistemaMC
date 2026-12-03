@@ -1,18 +1,15 @@
 import { apiRequest } from './client';
 
 export const ventasApi = {
-    getAbiertas: async () => {
-        const data = await apiRequest('/api/ventas');
-        if (!Array.isArray(data)) return [];
-        return data.filter((v) => (v.cierreId ?? v.CierreId) == null);
-    },
-    registrar: (detalles) =>
+    getAbiertas: (computadora) =>
+        apiRequest(`/api/ventas?computadora=${computadora}`),
+    registrar: (detalles, computadora) =>
         apiRequest('/api/ventas', {
             method: 'POST',
-            body: JSON.stringify({ items: detalles }),
+            body: JSON.stringify({ items: detalles, computadora }),
         }),
-    eliminar: (id) =>
-        apiRequest(`/api/ventas/${id}`, {
+    eliminar: (id, computadora) =>
+        apiRequest(`/api/ventas/${id}?computadora=${computadora}`, {
             method: 'DELETE',
         }),
 };

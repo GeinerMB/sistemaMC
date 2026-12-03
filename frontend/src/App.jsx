@@ -14,8 +14,15 @@ const TABS = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('caja');
+  const [computadora, setComputadora] = useState(() => (
+    window.localStorage.getItem('computadoraSeleccionada') === '2' ? 2 : 1
+  ));
   const [productos, setProductos] = useState([]);
   const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    window.localStorage.setItem('computadoraSeleccionada', String(computadora));
+  }, [computadora]);
 
   const notify = useCallback((message, type = 'success') => {
     setToast({ message, type });
@@ -87,6 +94,8 @@ export default function App() {
           {activeTab === 'caja' && (
             <CajaView
               productos={productos}
+              computadora={computadora}
+              onComputadoraChange={setComputadora}
               onVentaExitosa={cargarProductos}
               onNotify={notify}
             />
@@ -102,6 +111,7 @@ export default function App() {
 
           {activeTab === 'cierres' && (
             <CierreCajaView
+              computadora={computadora}
               onVentaEliminada={cargarProductos}
               onNotify={notify}
             />

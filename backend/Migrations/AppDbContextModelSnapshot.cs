@@ -30,6 +30,10 @@ namespace backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("Computadora")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<decimal>("Diferencia")
                         .HasColumnType("numeric");
 
@@ -125,6 +129,10 @@ namespace backend.Migrations
 
                     b.Property<int?>("CierreId")
                         .HasColumnType("integer");
+
+                    b.Property<int>("Computadora")
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
 
                     b.Property<DateTime>("FechaHora")
                         .HasColumnType("timestamp with time zone");

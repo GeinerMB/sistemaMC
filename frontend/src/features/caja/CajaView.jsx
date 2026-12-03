@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ventasApi } from '../../api/ventasApi';
 
-export function CajaView({ productos, onVentaExitosa, onNotify }) {
+export function CajaView({
+    productos,
+    computadora,
+    onComputadoraChange,
+    onVentaExitosa,
+    onNotify,
+}) {
     const [busqueda, setBusqueda] = useState('');
     const [carrito, setCarrito] = useState([]);
     const [efectivoRecibido, setEfectivoRecibido] = useState('');
@@ -179,7 +185,7 @@ export function CajaView({ productos, onVentaExitosa, onNotify }) {
 
         setEnviando(true);
         try {
-            const res = await ventasApi.registrar(itemsValidos);
+            const res = await ventasApi.registrar(itemsValidos, computadora);
             const totalCobrado = Number(res.total);
             const efectivoUsado = montoRecibidoNum > 0 ? montoRecibidoNum : null;
             const vueltoCalculado =
@@ -220,6 +226,30 @@ export function CajaView({ productos, onVentaExitosa, onNotify }) {
                         <p className="text-xs text-blue-900/85">
                             Haz clic en un producto o ingresa su código y presiona Enter
                         </p>
+                    </div>
+
+                    <div className="rounded-xl border border-blue-400/70 bg-blue-100/85 p-3">
+                        <label
+                            htmlFor="computadora-venta"
+                            className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-blue-950"
+                        >
+                            Computadora de la venta
+                        </label>
+                        <select
+                            id="computadora-venta"
+                            value={computadora}
+                            disabled={carrito.length > 0 || enviando}
+                            onChange={(e) => onComputadoraChange(Number(e.target.value))}
+                            className="w-full rounded-lg border border-blue-400/80 bg-blue-50/90 px-3 py-2 text-sm font-bold text-blue-950 focus:border-blue-800 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            <option value={1}>Computadora 1</option>
+                            <option value={2}>Computadora 2</option>
+                        </select>
+                        {carrito.length > 0 && (
+                            <p className="mt-1.5 text-xs text-blue-900/85">
+                                Termina o vacía la venta actual para cambiar de computadora.
+                            </p>
+                        )}
                     </div>
 
                     <div className="rounded-xl border border-yellow-500/75 bg-yellow-100/90 p-3">

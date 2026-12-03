@@ -17,5 +17,13 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Producto>()
             .HasIndex(p => p.Codigo)
             .IsUnique();
+
+        modelBuilder.Entity<Venta>()
+            .Property(v => v.Computadora)
+            .HasDefaultValue(1);
+
+        modelBuilder.Entity<CierreCaja>()
+            .Property(c => c.Computadora)
+            .HasDefaultValue(1);
     }
 }
