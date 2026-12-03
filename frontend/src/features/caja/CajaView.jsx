@@ -167,6 +167,10 @@ export function CajaView({
     );
 
     const montoRecibidoNum = Number(efectivoRecibido) || 0;
+    const efectivoInsuficiente = metodoPago === 'Efectivo' && (
+        montoRecibidoNum <= 0 ||
+        montoRecibidoNum + Number.EPSILON * Math.max(total, 1) * 16 < total
+    );
     const vueltoActual = metodoPago === 'Efectivo' && montoRecibidoNum > total
         ? montoRecibidoNum - total
         : 0;
@@ -186,9 +190,22 @@ export function CajaView({
             return;
         }
 
+        if (efectivoInsuficiente) {
+            onNotify?.(
+                'El efectivo recibido debe ser mayor que cero e igual o superior al total de la venta.',
+                'error'
+            );
+            return;
+        }
+
         setEnviando(true);
         try {
-            const res = await ventasApi.registrar(itemsValidos, computadora, metodoPago);
+            const res = await ventasApi.registrar(
+                itemsValidos,
+                computadora,
+                metodoPago,
+                metodoPago === 'Efectivo' ? montoRecibidoNum : null
+            );
             const totalCobrado = Number(res.total);
             const efectivoUsado = metodoPago === 'Efectivo' && montoRecibidoNum > 0
                 ? montoRecibidoNum
@@ -462,14 +479,21 @@ export function CajaView({
                             <input
                                 id="efectivo-recibido"
                                 type="number"
-                                min="0"
+                                min="0.01"
                                 step="any"
+                                required
                                 value={efectivoRecibido}
+                                aria-invalid={efectivoInsuficiente}
                                 onWheel={(e) => e.currentTarget.blur()}
                                 onChange={(e) => setEfectivoRecibido(e.target.value)}
                                 placeholder="Ej. 10000"
                                 className="no-spinner w-full rounded-xl border border-blue-400/80 bg-blue-50/90 px-3.5 py-2.5 text-base font-bold text-blue-950 placeholder-blue-800/60 tabular-nums-pos focus:border-blue-800 focus:bg-blue-50 focus:outline-none"
                             />
+                            {efectivoInsuficiente && carrito.length > 0 && (
+                                <p className="mt-1.5 text-xs font-semibold text-orange-950" aria-live="polite">
+                                    Ingresa al menos ₡{total.toLocaleString()} en efectivo recibido.
+                                </p>
+                            )}
                         </div>
                     ) : (
                         <p className="rounded-xl border border-blue-400/70 bg-blue-100/85 px-3.5 py-2.5 text-sm font-semibold text-blue-950">
@@ -515,7 +539,7 @@ export function CajaView({
 
                     <button
                         type="submit"
-                        disabled={enviando || carrito.length === 0}
+                        disabled={enviando || carrito.length === 0 || efectivoInsuficiente}
                         className="w-full rounded-xl bg-blue-800 py-3.5 text-base font-extrabold text-yellow-200 transition hover:bg-blue-900 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {enviando ? 'Registrando venta...' : 'Confirmar venta'}

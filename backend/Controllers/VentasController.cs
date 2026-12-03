@@ -84,6 +84,16 @@ public class VentasController : ControllerBase
                 });
             }
 
+            var montoEfectivoRecibido = request.MontoEfectivoRecibido.GetValueOrDefault();
+            if (request.MetodoPago == "Efectivo" &&
+                (montoEfectivoRecibido <= 0 || montoEfectivoRecibido < total))
+            {
+                return BadRequest(new
+                {
+                    message = "El efectivo recibido debe ser mayor que cero e igual o superior al total de la venta."
+                });
+            }
+
             venta.Total = total;
             _db.Ventas.Add(venta);
             await _db.SaveChangesAsync();
