@@ -10,6 +10,7 @@ export function CajaView({
 }) {
     const [busqueda, setBusqueda] = useState('');
     const [carrito, setCarrito] = useState([]);
+    const [montoCajaExterna, setMontoCajaExterna] = useState('');
     const [metodoPago, setMetodoPago] = useState('Efectivo');
     const [efectivoRecibido, setEfectivoRecibido] = useState('');
     const [enviando, setEnviando] = useState(false);
@@ -166,13 +167,18 @@ export function CajaView({
         [carrito]
     );
 
+    const montoCajaExternaParsed = Number(montoCajaExterna);
+    const montoCajaExternaNum = Number.isFinite(montoCajaExternaParsed)
+        ? Math.max(0, montoCajaExternaParsed)
+        : 0;
+    const totalACobrar = total + montoCajaExternaNum;
     const montoRecibidoNum = Number(efectivoRecibido) || 0;
     const efectivoInsuficiente = metodoPago === 'Efectivo' && (
         montoRecibidoNum <= 0 ||
-        montoRecibidoNum + Number.EPSILON * Math.max(total, 1) * 16 < total
+        montoRecibidoNum + Number.EPSILON * Math.max(totalACobrar, 1) * 16 < totalACobrar
     );
-    const vueltoActual = metodoPago === 'Efectivo' && montoRecibidoNum > total
-        ? montoRecibidoNum - total
+    const vueltoActual = metodoPago === 'Efectivo' && montoRecibidoNum > totalACobrar
+        ? montoRecibidoNum - totalACobrar
         : 0;
 
     const handleCobrar = async (e) => {
@@ -192,7 +198,7 @@ export function CajaView({
 
         if (efectivoInsuficiente) {
             onNotify?.(
-                'El efectivo recibido debe ser mayor que cero e igual o superior al total de la venta.',
+                'El efectivo recibido debe cubrir el total a cobrar, incluyendo el monto de la caja externa.',
                 'error'
             );
             return;
@@ -211,8 +217,8 @@ export function CajaView({
                 ? montoRecibidoNum
                 : null;
             const vueltoCalculado =
-                efectivoUsado !== null && efectivoUsado > totalCobrado
-                    ? efectivoUsado - totalCobrado
+                efectivoUsado !== null && efectivoUsado > totalACobrar
+                    ? efectivoUsado - totalACobrar
                     : 0;
 
             setUltimoCobro({
@@ -224,6 +230,7 @@ export function CajaView({
             });
 
             setCarrito([]);
+            setMontoCajaExterna('');
             setMetodoPago('Efectivo');
             setEfectivoRecibido('');
             setBusqueda('');
@@ -430,10 +437,13 @@ export function CajaView({
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 tabular-nums-pos">
                         <div className="rounded-xl border border-blue-900/70 bg-blue-800 px-3 py-2.5 text-blue-50">
                             <span className="block text-xs font-bold uppercase tracking-wider text-blue-200">
-                                Total a pagar
+                                Total a cobrar
                             </span>
                             <span className="mt-0.5 block text-2xl font-black text-yellow-200">
-                                ₡{total.toLocaleString()}
+                                ₡{totalACobrar.toLocaleString()}
+                            </span>
+                            <span className="mt-0.5 block text-[11px] text-blue-100">
+                                Productos de esta caja: ₡{total.toLocaleString()}
                             </span>
                         </div>
 
@@ -447,7 +457,7 @@ export function CajaView({
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-3">
                         <div>
                             <label
                                 htmlFor="metodo-pago"
@@ -467,6 +477,29 @@ export function CajaView({
                                 <option value="Efectivo">Efectivo</option>
                                 <option value="Tarjeta">Tarjeta</option>
                             </select>
+                        </div>
+
+                        <div>
+                            <label
+                                htmlFor="monto-caja-externa"
+                                className="mb-1 block text-xs font-bold uppercase tracking-wide text-blue-950"
+                            >
+                                Monto otra caja
+                            </label>
+                            <input
+                                id="monto-caja-externa"
+                                type="number"
+                                min="0"
+                                step="any"
+                                value={montoCajaExterna}
+                                onWheel={(e) => e.currentTarget.blur()}
+                                onChange={(e) => setMontoCajaExterna(e.target.value)}
+                                placeholder="Ej. 5000"
+                                className="no-spinner w-full rounded-lg border border-blue-400/80 bg-blue-50/90 px-3 py-2 text-sm font-bold text-blue-950 placeholder-blue-800/60 tabular-nums-pos focus:border-blue-800 focus:bg-blue-50 focus:outline-none"
+                            />
+                            <p className="mt-1 text-[11px] text-blue-900/80">
+                                Solo se suma al cobro; no se registra.
+                            </p>
                         </div>
 
                         {metodoPago === 'Efectivo' ? (
@@ -492,7 +525,7 @@ export function CajaView({
                                 />
                                 {efectivoInsuficiente && carrito.length > 0 && (
                                     <p className="mt-1 text-[11px] font-semibold text-orange-950" aria-live="polite">
-                                        Ingresa al menos ₡{total.toLocaleString()} en efectivo recibido.
+                                        Ingresa al menos ₡{totalACobrar.toLocaleString()} en efectivo recibido.
                                     </p>
                                 )}
                             </div>
@@ -507,10 +540,10 @@ export function CajaView({
                         <div className="flex items-center justify-between gap-4 rounded-2xl border border-orange-400/85 bg-orange-100/90 px-4 py-3 tabular-nums-pos">
                             <div>
                                 <p className="text-xs font-extrabold uppercase tracking-wide text-orange-950">
-                                    Última venta cobrada (#{ultimoCobro.ventaId})
+                                    Venta de esta caja cobrada (#{ultimoCobro.ventaId})
                                 </p>
                                 <p className="mt-0.5 text-sm font-medium text-blue-950">
-                                    Total: <strong>₡{ultimoCobro.total.toLocaleString()}</strong>
+                                    Registrado en esta caja: <strong>₡{ultimoCobro.total.toLocaleString()}</strong>
                                     {' · '}<strong>{ultimoCobro.metodoPago}</strong>
                                     {ultimoCobro.efectivo !== null && (
                                         <> · Recibido: ₡{ultimoCobro.efectivo.toLocaleString()}</>
