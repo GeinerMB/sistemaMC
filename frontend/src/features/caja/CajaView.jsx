@@ -356,17 +356,17 @@ export function CajaView({
             {/* Detalle de venta y cobro protagonista */}
             <form
                 onSubmit={handleCobrar}
-                className="flex flex-col justify-between gap-5 rounded-2xl border border-blue-400/70 bg-blue-200/80 p-5 lg:col-span-7"
+                className="flex flex-col gap-3 rounded-2xl border border-blue-400/70 bg-blue-200/80 p-4 lg:col-span-7"
             >
-                <div className="space-y-3">
+                <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-bold text-blue-950">Detalle de venta</h2>
+                        <h2 className="text-lg font-bold text-blue-950">Detalle de venta</h2>
                         <span className="rounded-full bg-blue-800 px-3 py-1 text-xs font-bold text-yellow-200 tabular-nums-pos">
                             {carrito.length} {carrito.length === 1 ? 'producto' : 'productos'}
                         </span>
                     </div>
 
-                    <div className="min-h-64 max-h-[46vh] space-y-2.5 overflow-y-auto pr-1">
+                    <div className="max-h-[34vh] space-y-2 overflow-y-auto pr-1">
                         {carrito.map((item) => {
                             const cantNum = Math.max(0, parseInt(item.cantidadInput, 10) || 0);
                             const subtotal = item.precioVenta * cantNum;
@@ -374,13 +374,13 @@ export function CajaView({
                             return (
                                 <div
                                     key={item.productoId}
-                                    className="flex items-center justify-between gap-3 rounded-xl border border-blue-400/70 bg-blue-100/85 px-4 py-3"
+                                    className="flex items-center justify-between gap-2 rounded-xl border border-blue-400/70 bg-blue-100/85 px-3 py-2"
                                 >
                                     <div className="min-w-0 flex-1">
-                                        <p className="truncate text-base font-bold text-blue-950">
+                                        <p className="truncate text-sm font-bold text-blue-950">
                                             {item.nombre}
                                         </p>
-                                        <p className="text-xs text-blue-900/85 tabular-nums-pos">
+                                        <p className="text-[11px] text-blue-900/85 tabular-nums-pos">
                                             <span className="rounded bg-blue-800 px-1.5 py-0.5 font-mono font-bold text-yellow-200">
                                                 Código: {item.codigo}
                                             </span>{' '}
@@ -398,10 +398,10 @@ export function CajaView({
                                         onWheel={(e) => e.currentTarget.blur()}
                                         onChange={(e) => handleCantidadChange(item.productoId, e.target.value)}
                                         onBlur={() => handleCantidadBlur(item.productoId)}
-                                        className="no-spinner w-24 rounded-xl border border-blue-400/80 bg-blue-50/90 px-3 py-2 text-center text-base font-extrabold text-blue-950 tabular-nums-pos focus:border-blue-800 focus:bg-blue-50 focus:outline-none"
+                                        className="no-spinner w-20 rounded-lg border border-blue-400/80 bg-blue-50/90 px-2 py-1.5 text-center text-sm font-extrabold text-blue-950 tabular-nums-pos focus:border-blue-800 focus:bg-blue-50 focus:outline-none"
                                     />
 
-                                    <p className="w-28 text-right text-base font-extrabold text-blue-950 tabular-nums-pos">
+                                    <p className="w-24 text-right text-sm font-extrabold text-blue-950 tabular-nums-pos">
                                         ₡{Number(subtotal).toLocaleString()}
                                     </p>
 
@@ -418,7 +418,7 @@ export function CajaView({
                         })}
 
                         {carrito.length === 0 && (
-                            <div className="flex h-60 items-center justify-center rounded-xl border border-dashed border-blue-400/80 bg-blue-100/60 px-4 text-center text-sm font-medium text-blue-950/80">
+                            <div className="flex items-center justify-center rounded-xl border border-dashed border-blue-400/80 bg-blue-100/60 px-4 py-4 text-center text-xs font-medium text-blue-950/80">
                                 Selecciona o ingresa un código en el catálogo para iniciar una venta.
                             </div>
                         )}
@@ -426,80 +426,82 @@ export function CajaView({
                 </div>
 
                 {/* Zona protagonista: Total, método de pago y vuelto */}
-                <div className="space-y-4 border-t border-blue-400/70 pt-4">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 tabular-nums-pos">
-                        <div className="rounded-2xl border border-blue-900/70 bg-blue-800 px-4 py-3.5 text-blue-50">
+                <div className="space-y-3 border-t border-blue-400/70 pt-3">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 tabular-nums-pos">
+                        <div className="rounded-xl border border-blue-900/70 bg-blue-800 px-3 py-2.5 text-blue-50">
                             <span className="block text-xs font-bold uppercase tracking-wider text-blue-200">
                                 Total a pagar
                             </span>
-                            <span className="mt-1 block text-3xl font-black text-yellow-200">
+                            <span className="mt-0.5 block text-2xl font-black text-yellow-200">
                                 ₡{total.toLocaleString()}
                             </span>
                         </div>
 
-                        <div className="rounded-2xl border border-orange-400/85 bg-orange-200/90 px-4 py-3.5 text-orange-950">
+                        <div className="rounded-xl border border-orange-400/85 bg-orange-200/90 px-3 py-2.5 text-orange-950">
                             <span className="block text-xs font-extrabold uppercase tracking-wider text-orange-900/85">
                                 Vuelto a dar
                             </span>
-                            <span className="mt-1 block text-3xl font-black text-orange-950">
+                            <span className="mt-0.5 block text-2xl font-black text-orange-950">
                                 ₡{vueltoActual.toLocaleString()}
                             </span>
                         </div>
                     </div>
 
-                    <div>
-                        <label
-                            htmlFor="metodo-pago"
-                            className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-blue-950"
-                        >
-                            Método de pago
-                        </label>
-                        <select
-                            id="metodo-pago"
-                            value={metodoPago}
-                            onChange={(e) => {
-                                setMetodoPago(e.target.value);
-                                if (e.target.value === 'Tarjeta') setEfectivoRecibido('');
-                            }}
-                            className="w-full rounded-xl border border-blue-400/80 bg-blue-50/90 px-3.5 py-2.5 text-base font-bold text-blue-950 focus:border-blue-800 focus:outline-none"
-                        >
-                            <option value="Efectivo">Efectivo</option>
-                            <option value="Tarjeta">Tarjeta</option>
-                        </select>
-                    </div>
-
-                    {metodoPago === 'Efectivo' ? (
+                    <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2">
                         <div>
                             <label
-                                htmlFor="efectivo-recibido"
-                                className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-blue-950"
+                                htmlFor="metodo-pago"
+                                className="mb-1 block text-xs font-bold uppercase tracking-wide text-blue-950"
                             >
-                                Efectivo recibido
+                                Método de pago
                             </label>
-                            <input
-                                id="efectivo-recibido"
-                                type="number"
-                                min="0.01"
-                                step="any"
-                                required
-                                value={efectivoRecibido}
-                                aria-invalid={efectivoInsuficiente}
-                                onWheel={(e) => e.currentTarget.blur()}
-                                onChange={(e) => setEfectivoRecibido(e.target.value)}
-                                placeholder="Ej. 10000"
-                                className="no-spinner w-full rounded-xl border border-blue-400/80 bg-blue-50/90 px-3.5 py-2.5 text-base font-bold text-blue-950 placeholder-blue-800/60 tabular-nums-pos focus:border-blue-800 focus:bg-blue-50 focus:outline-none"
-                            />
-                            {efectivoInsuficiente && carrito.length > 0 && (
-                                <p className="mt-1.5 text-xs font-semibold text-orange-950" aria-live="polite">
-                                    Ingresa al menos ₡{total.toLocaleString()} en efectivo recibido.
-                                </p>
-                            )}
+                            <select
+                                id="metodo-pago"
+                                value={metodoPago}
+                                onChange={(e) => {
+                                    setMetodoPago(e.target.value);
+                                    if (e.target.value === 'Tarjeta') setEfectivoRecibido('');
+                                }}
+                                className="w-full rounded-lg border border-blue-400/80 bg-blue-50/90 px-3 py-2 text-sm font-bold text-blue-950 focus:border-blue-800 focus:outline-none"
+                            >
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Tarjeta">Tarjeta</option>
+                            </select>
                         </div>
-                    ) : (
-                        <p className="rounded-xl border border-blue-400/70 bg-blue-100/85 px-3.5 py-2.5 text-sm font-semibold text-blue-950">
-                            El pago se registrará como tarjeta.
-                        </p>
-                    )}
+
+                        {metodoPago === 'Efectivo' ? (
+                            <div>
+                                <label
+                                    htmlFor="efectivo-recibido"
+                                    className="mb-1 block text-xs font-bold uppercase tracking-wide text-blue-950"
+                                >
+                                    Efectivo recibido
+                                </label>
+                                <input
+                                    id="efectivo-recibido"
+                                    type="number"
+                                    min="0.01"
+                                    step="any"
+                                    required
+                                    value={efectivoRecibido}
+                                    aria-invalid={efectivoInsuficiente}
+                                    onWheel={(e) => e.currentTarget.blur()}
+                                    onChange={(e) => setEfectivoRecibido(e.target.value)}
+                                    placeholder="Ej. 10000"
+                                    className="no-spinner w-full rounded-lg border border-blue-400/80 bg-blue-50/90 px-3 py-2 text-sm font-bold text-blue-950 placeholder-blue-800/60 tabular-nums-pos focus:border-blue-800 focus:bg-blue-50 focus:outline-none"
+                                />
+                                {efectivoInsuficiente && carrito.length > 0 && (
+                                    <p className="mt-1 text-[11px] font-semibold text-orange-950" aria-live="polite">
+                                        Ingresa al menos ₡{total.toLocaleString()} en efectivo recibido.
+                                    </p>
+                                )}
+                            </div>
+                        ) : (
+                            <p className="self-end rounded-lg border border-blue-400/70 bg-blue-100/85 px-3 py-2 text-xs font-semibold text-blue-950">
+                                El pago se registrará como tarjeta.
+                            </p>
+                        )}
+                    </div>
 
                     {ultimoCobro && carrito.length === 0 && (
                         <div className="flex items-center justify-between gap-4 rounded-2xl border border-orange-400/85 bg-orange-100/90 px-4 py-3 tabular-nums-pos">
