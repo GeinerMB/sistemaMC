@@ -69,9 +69,6 @@ public class VentasController : ControllerBase
                 if (prod is null)
                     return NotFound(new { message = $"Producto {item.ProductoId} no encontrado." });
 
-                if (prod.Existencia < item.Cantidad)
-                    return BadRequest(new { message = $"Stock insuficiente para {prod.Nombre} (disponible: {prod.Existencia})." });
-
                 prod.Existencia -= item.Cantidad;
                 total += prod.PrecioVenta * item.Cantidad;
 

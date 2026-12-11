@@ -27,7 +27,7 @@ El proyecto continúa evolucionando a partir del uso diario y de las necesidades
 - **Dos cajas independientes:** ventas abiertas y cierres separados por computadora.
 - **Cobro combinado con una caja externa:** permite sumar temporalmente un importe externo al total a cobrar y calcular el vuelto. Ese importe no se persiste ni se incluye en la venta de SistemaMC.
 - **Inventario:** creación y actualización de productos, precios, costo y existencia; alerta visual de stock reducido.
-- **Control de existencias:** verifica disponibilidad al vender y restaura el stock al eliminar una venta abierta.
+- **Control de existencias:** descuenta unidades vendidas incluso cuando el inventario llega a cero (mostrando stock negativo y una alerta visual) y restaura el stock al eliminar una venta abierta.
 - **Cierres de caja:** resumen de ventas, totales por medio de pago, efectivo contado y diferencia.
 - **Historial de cierres:** consulta paginada y filtrada por computadora.
 - **Persistencia y despliegue:** PostgreSQL con migraciones de Entity Framework Core al iniciar el backend.

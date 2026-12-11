@@ -32,11 +32,6 @@ export function CajaView({
     }, [productos, busqueda]);
 
     const agregarAlCarrito = (producto) => {
-        if (producto.existencia <= 0) {
-            onNotify?.(`Sin existencia para "${producto.nombre}".`, 'error');
-            return;
-        }
-
         setUltimoCobro(null);
 
         setCarrito((prev) => {
@@ -44,13 +39,6 @@ export function CajaView({
             if (idx >= 0) {
                 const actual = prev[idx];
                 const cantActual = Math.max(0, parseInt(actual.cantidadInput, 10) || 0);
-                if (cantActual + 1 > producto.existencia) {
-                    onNotify?.(
-                        `Solo hay ${producto.existencia} unidades disponibles de ${producto.nombre}.`,
-                        'error'
-                    );
-                    return prev;
-                }
                 const siguienteCant = cantActual + 1;
                 const copia = [...prev];
                 copia[idx] = {
@@ -68,7 +56,6 @@ export function CajaView({
                     codigo: producto.codigo,
                     nombre: producto.nombre,
                     precioVenta: producto.precioVenta,
-                    existenciaMax: producto.existencia,
                     cantidad: 1,
                     cantidadInput: '1',
                 },
@@ -119,18 +106,6 @@ export function CajaView({
 
                 if (parsed < 0) {
                     return { ...item, cantidad: 0, cantidadInput: '0' };
-                }
-
-                if (parsed > item.existenciaMax) {
-                    onNotify?.(
-                        `Máximo disponible para ${item.nombre}: ${item.existenciaMax}`,
-                        'error'
-                    );
-                    return {
-                        ...item,
-                        cantidad: item.existenciaMax,
-                        cantidadInput: String(item.existenciaMax),
-                    };
                 }
 
                 return {
@@ -311,17 +286,22 @@ export function CajaView({
                 <div className="grid max-h-[62vh] grid-cols-1 gap-2.5 overflow-y-auto pr-1">
                     {productosFiltrados.map((prod) => {
                         const sinStock = prod.existencia <= 0;
+                        const stockBajo = prod.existencia <= 3;
+                        const claseStock = sinStock
+                            ? 'rounded-md border border-orange-500 bg-orange-300 px-2 py-0.5 font-extrabold text-orange-950'
+                            : stockBajo
+                                ? 'rounded-md bg-yellow-500/90 px-2 py-0.5 font-bold text-blue-950'
+                                : 'font-semibold text-blue-900/85';
                         return (
                             <button
                                 key={prod.id}
                                 type="button"
-                                disabled={sinStock}
                                 onClick={() => {
                                     agregarAlCarrito(prod);
                                     searchInputRef.current?.focus();
                                 }}
                                 className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left transition ${sinStock
-                                    ? 'cursor-not-allowed border-blue-300/70 bg-blue-100/60 opacity-55'
+                                    ? 'border-orange-500 bg-orange-100 hover:border-orange-700 hover:bg-orange-200'
                                     : 'border-blue-400/70 bg-blue-100/85 hover:border-yellow-600 hover:bg-yellow-100/85'
                                     }`}
                             >
@@ -331,11 +311,7 @@ export function CajaView({
                                             Código: {prod.codigo}
                                         </span>
                                         <span
-                                            className={
-                                                prod.existencia <= 3
-                                                    ? 'rounded-md bg-yellow-500/90 px-2 py-0.5 font-bold text-blue-950'
-                                                    : 'font-semibold text-blue-900/85'
-                                            }
+                                            className={claseStock}
                                         >
                                             Stock: {prod.existencia}
                                         </span>
@@ -343,6 +319,11 @@ export function CajaView({
                                     <p className="mt-1 truncate text-base font-bold text-blue-950">
                                         {prod.nombre}
                                     </p>
+                                    {sinStock && (
+                                        <p className="mt-0.5 text-xs font-bold text-orange-950">
+                                            Sin existencia — la venta dejará stock negativo
+                                        </p>
+                                    )}
                                 </div>
 
                                 <p className="shrink-0 rounded-xl border border-yellow-500/80 bg-yellow-200 px-3 py-1.5 text-base font-extrabold text-blue-950 tabular-nums-pos">
@@ -398,7 +379,6 @@ export function CajaView({
                                     <input
                                         type="number"
                                         min="1"
-                                        max={item.existenciaMax}
                                         step="1"
                                         aria-label={`Cantidad de ${item.nombre}`}
                                         value={item.cantidadInput}
